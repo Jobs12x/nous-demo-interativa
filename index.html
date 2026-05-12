@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UpFlux Nous â Demo Interativa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nous-purple: #7B68EE;
+    --nous-purple-soft: #A89EFF;
+    --nous-purple-pale: #E8E4FF;
+    --nous-purple-mist: #F4F2FF;
+    --nous-purple-deep: #5C4BC8;
+    --nous-bg: #FAFAFC;
+    --nous-bg-app: #F5F4F8;
+    --nous-text: #1A1A2E;
+    --nous-text-muted: #6B7280;
+    --nous-text-subtle: #9CA3AF;
+    --nous-border: #E5E7EB;
+    --nous-border-light: #F0F0F4;
+    --nous-card: #FFFFFF;
+    --nous-blue: #4A90E2;
+    --nous-green: #10B981;
+    --nous-amber: #F59E0B;
+    --nous-red: #EF4444;
+    --nous-frame: #1A0B2E;
+    --font-body: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    font-family: var(--font-body);
+    background: var(--nous-bg);
+    color: var(--nous-text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    background: var(--nous-card);
+    border-bottom: 1px solid var(--nous-border-light);
+  }
+
+  .live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--nous-green);
+    font-weight: 600;
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--nous-green);
+    box-shadow: 0 0 10px var(--nous-green);
+    animation: pulse 2s infinite;
+  }
+
+  .training-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--nous-frame);
+    color: var(--nous-purple-soft);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border: 1px solid rgba(168, 158, 255, 0.3);
+  }
+
+  .training-tag-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--nous-purple-soft);
+    animation: pulse 2s infinite;
+  }
+
+  .content {
+    flex: 1;
+    padding: 32px;
+    overflow-y: auto;
+  }
+
+  .welcome {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 60px 0 40px;
+    text-align: center;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .welcome-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--nous-purple) 0%, var(--nous-purple-deep) 100%);
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    box-shadow: 0 16px 40px rgba(123, 104, 238, 0.35);
+    position: relative;
+  }
+
+  .welcome-icon::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, var(--nous-purple) 0%, var(--nous-purple-deep) 100%);
+    opacity: 0.2;
+    z-index: -1;
+    filter: blur(12px);
+  }
+
+  .welcome-title {
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 800;
+    color: var(--nous-text);
+    margin-bottom: 14px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .welcome-subtitle {
+    font-size: 16px;
+    color: var(--nous-text-muted);
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  .welcome-subtitle strong { color: var(--nous-purple-deep); font-weight: 700; }
+
+  .quick-questions {
+    display: grid;
+    gap: 12px;
+    text-align: left;
+    margin-bottom: 24px;
+  }
+
+  .quick-question {
+    background: var(--nous-card);
+    border: 1px solid var(--nous-border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .quick-question:hover {
+    border-color: var(--nous-purple);
+    background: var(--nous-purple-mist);
+    transform: translateX(4px);
+    box-shadow: 0 8px 24px rgba(123, 104, 238, 0.12);
+  }
+
+  .quick-question:hover .quick-question-arrow {
+    color: var(--nous-purple);
+    transform: translateX(2px);
+  }
+
+  .quick-question-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--nous-purple-pale);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--nous-purple-deep);
+    flex-shrink: 0;
+  }
+
+  .quick-question-text {
+    flex: 1;
+    color: var(--nous-text);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .quick-question-arrow {
+    color: var(--nous-text-subtle);
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+  }
+
+  .input-bar {
+    background: var(--nous-card);
+    border: 1px solid var(--nous-border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+  }
+
+  .input-bar.typing {
+    border-color: var(--nous-purple);
+    box-shadow: 0 0 0 3px rgba(123, 104, 238, 0.1);
+  }
+
+  .input-text {
+    flex: 1;
+    color: var(--nous-text);
+    font-size: 15px;
+    min-height: 24px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .input-text.placeholder { color: var(--nous-text-subtle); font-weight: 400; }
+
+  .input-text .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 18px;
+    background: var(--nous-purple);
+    vertical-align: middle;
+    animation: blink 0.8s infinite;
+    margin-left: 1px;
+  }
+
+  .input-send {
+    width: 38px;
+    height: 38px;
+    background: var(--nous-purple);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .input-send:hover {
+    background: var(--nous-purple-deep);
+    transform: scale(1.05);
+  }
+
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 100px 40px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--nous-purple-pale);
+    border-top-color: var(--nous-purple);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  .loading-text {
+    color: var(--nous-text-muted);
+    font-size: 14px;
+  }
+
+  .loading-text strong { color: var(--nous-purple); }
+
+  .loading-step-counter {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--nous-purple);
+    background: var(--nous-purple-pale);
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1px solid rgba(123, 104, 238, 0.2);
+  }
+
+  .loading-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--nous-text);
+    text-align: center;
+    max-width: 460px;
+    line-height: 1.5;
+  }
+
+  .loading-dots {
+    display: inline-block;
+    color: var(--nous-purple);
+    animation: dotsPulse 1.4s ease infinite;
+  }
+
+  @keyframes dotsPulse {
+    0%, 80%, 100% { opacity: 0.2; }
+    40% { opacity: 1; }
+  }
+
+  .loading-progress {
+    width: 220px;
+    height: 6px;
+    background: var(--nous-purple-pale);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .loading-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--nous-purple) 0%, #A89EFF 100%);
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .loading-state.ready {
+    gap: 20px;
+  }
+
+  .loading-check {
+    width: 64px;
+    height: 64px;
+    background: #10B981;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
+    animation: checkPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes checkPop {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .loading-text.ready {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--nous-text);
+  }
+
+  .next-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--nous-purple);
+    color: white;
+    border: none;
+    padding: 14px 26px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 20px rgba(123, 104, 238, 0.3);
+    margin-top: 8px;
+  }
+
+  .next-button:hover {
+    background: #5C4BC8;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(123, 104, 238, 0.4);
+  }
+
+  .next-button:active {
+    transform: translateY(0);
+  }
+
+  .start-demo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, var(--nous-purple) 0%, #5C4BC8 100%);
+    color: white;
+    border: none;
+    padding: 18px 36px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 12px 28px rgba(123, 104, 238, 0.35);
+    margin-top: 28px;
+    letter-spacing: -0.005em;
+  }
+
+  .start-demo-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 36px rgba(123, 104, 238, 0.45);
+  }
+
+  .start-demo-btn:active {
+    transform: translateY(-1px);
+  }
+
+  .start-demo-btn svg {
+    transition: transform 0.25s ease;
+  }
+
+  .start-demo-btn:hover svg {
+    transform: scale(1.1);
+  }
+
+  .demo-hint {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--nous-text-muted);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .demo-progress-badge {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: rgba(15, 8, 32, 0.92);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(12px);
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 8px 24px rgba(15, 8, 32, 0.25);
+    animation: badgeFadeIn 0.4s ease;
+  }
+
+  .demo-progress-current {
+    color: var(--nous-purple-soft, #A89EFF);
+    font-weight: 800;
+    font-size: 15px;
+  }
+
+  .demo-progress-divider {
+    opacity: 0.6;
+    font-weight: 500;
+    margin: 0 2px;
+  }
+
+  .demo-progress-total {
+    opacity: 0.85;
+    font-weight: 700;
+  }
+
+  @keyframes badgeFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .demo-completion-badge {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #10B981;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.35);
+    animation: badgeFadeIn 0.5s ease;
+  }
+
+  .response {
+    max-width: 1100px;
+    margin: 0 auto;
+    animation: fadeIn 0.5s ease;
+    padding-bottom: 40px;
+  }
+
+  .response-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--nous-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 14px 8px 10px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+    transition: all 0.15s;
+    background: transparent;
+    border: 1px solid transparent;
+    font-family: inherit;
+  }
+
+  .response-back:hover {
+    background: var(--nous-card);
+    border-color: var(--nous-border);
+    color: var(--nous-purple);
+  }
+
+  .response-header { margin-bottom: 24px; }
+
+  .response-eyebrow {
+    font-size: 12px;
+    color: var(--nous-purple);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .response-eyebrow-icon { width: 16px; height: 16px; }
+
+  .response-title {
+    font-size: clamp(24px, 3.5vw, 32px);
+    font-weight: 800;
+    color: var(--nous-text);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .response-subtitle {
+    font-size: 15px;
+    color: var(--nous-text-muted);
+  }
+
+  .response-tabs {
+    display: flex;
+    gap: 32px;
+    margin: 28px 0 24px;
+    border-bottom: 1px solid var(--nous-border);
+    overflow-x: auto;
+  }
+
+  .response-tab {
+    padding: 12px 0;
+    color: var(--nous-text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+
+  .response-tab:hover { color: var(--nous-text); }
+
+  .response-tab.active {
+    color: var(--nous-purple);
+    font-weight: 700;
+  }
+
+  .response-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--nous-purple);
+    border-radius: 2px;
+  }
+
+  .process-flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 24px;
+    flex-wrap: wrap;
+  }
+
+  .process-step {
+    background: var(--nous-card);
+    border: 1.5px solid var(--nous-border);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--nous-text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .process-step.warn { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.05); }
+  .process-step.danger { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.05); }
+  .process-step.ok { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.05); }
+
+  .process-step-time {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    background: var(--nous-bg-app);
+    border-radius: 4px;
+    color: var(--nous-text-subtle);
+  }
+
+  .process-step.warn .process-step-time { color: var(--nous-amber); background: rgba(245, 158, 11, 0.1); }
+  .process-step.danger .process-step-time { color: var(--nous-red); background: rgba(239, 68, 68, 0.1); }
+  .process-step.ok .process-step-time { color: var(--nous-green); background: rgba(16, 185, 129, 0.1); }
+
+  .process-arrow { color: var(--nous-text-subtle); }
+
+  .insight-text {
+    background: rgba(245, 158, 11, 0.08);
+    border-left: 3px solid var(--nous-amber);
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .insight-text strong { font-weight: 700; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .kpi-card {
+    background: var(--nous-card);
+    border: 1px solid var(--nous-border-light);
+    border-radius: 16px;
+    padding: 22px 24px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    color: var(--nous-text-subtle);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .kpi-value {
+    font-size: clamp(28px, 4vw, 36px);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .kpi-value.blue { color: var(--nous-blue); }
+  .kpi-value.green { color: var(--nous-green); }
+  .kpi-value.purple { color: var(--nous-purple); }
+  .kpi-value.amber { color: var(--nous-amber); }
+
+  .kpi-sub { font-size: 12px; color: var(--nous-text-muted); }
+
+  .section-title {
+    font-size: 11px;
+    color: var(--nous-text-subtle);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin: 28px 0 14px;
+  }
+
+  .reco-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .reco-card {
+    background: var(--nous-card);
+    border: 1px solid var(--nous-border-light);
+    border-radius: 16px;
+    padding: 22px;
+    transition: all 0.2s ease;
+  }
+
+  .reco-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+    border-color: var(--nous-purple-pale);
+  }
+
+  .reco-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+
+  .reco-tag.medio { background: rgba(245, 158, 11, 0.15); color: #B45309; }
+  .reco-tag.quick { background: rgba(16, 185, 129, 0.15); color: #047857; }
+  .reco-tag.estrut { background: rgba(123, 104, 238, 0.15); color: var(--nous-purple-deep); }
+
+  .reco-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .reco-desc {
+    font-size: 13px;
+    color: var(--nous-text-muted);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  .reco-meta {
+    font-size: 12px;
+    color: var(--nous-text-subtle);
+    padding-top: 12px;
+    border-top: 1px solid var(--nous-border-light);
+  }
+
+  .reco-meta strong { color: var(--nous-purple); font-weight: 700; }
+
+  .bar-chart {
+    background: var(--nous-card);
+    border: 1px solid var(--nous-border-light);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .bar-chart-title {
+    font-size: 12px;
+    color: var(--nous-text-subtle);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .bar-row:last-child { margin-bottom: 0; }
+
+  .bar-label {
+    font-size: 13px;
+    font-weight: 500;
+    width: 110px;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 26px;
+    background: var(--nous-bg-app);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 7px;
+    transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0;
+  }
+
+  .bar-fill.purple { background: linear-gradient(90deg, var(--nous-purple) 0%, var(--nous-purple-soft) 100%); }
+  .bar-fill.red { background: linear-gradient(90deg, #EF4444 0%, #FCA5A5 100%); }
+
+  .bar-value {
+    font-size: 13px;
+    font-weight: 700;
+    width: 80px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .donut-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .donut-card {
+    background: var(--nous-card);
+    border: 1px solid var(--nous-border-light);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  .donut-card-title {
+    font-size: 13px;
+    color: var(--nous-text-muted);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .donut {
+    width: 140px;
+    height: 140px;
+    flex-shrink: 0;
+  }
+
+  .donut-legend {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .donut-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .donut-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .donut-legend-pct {
+    margin-left: auto;
+    color: var(--nous-text-muted);
+    font-weight: 700;
+  }
+
+  .triade-footer {
+    margin-top: 40px;
+    background: linear-gradient(135deg, var(--nous-purple-mist) 0%, var(--nous-purple-pale) 100%);
+    border-radius: 18px;
+    padding: 26px 30px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    border: 1px solid rgba(123, 104, 238, 0.15);
+  }
+
+  .triade-footer-text {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .triade-footer-label {
+    font-size: 11px;
+    color: var(--nous-purple-deep);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .triade-footer-msg {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.55;
+  }
+
+  .triade-footer-msg strong { color: var(--nous-purple-deep); font-weight: 700; }
+
+  .triade-footer-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 11px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--nous-purple);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--nous-purple-deep);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(123, 104, 238, 0.3);
+  }
+
+  .btn-secondary {
+    background: white;
+    color: var(--nous-purple-deep);
+    border: 1px solid var(--nous-purple-pale);
+  }
+
+  .btn-secondary:hover { background: var(--nous-purple-pale); }
+
+  @media (max-width: 768px) {
+    .topbar { padding: 14px 20px; }
+    .training-tag { font-size: 10px; padding: 6px 12px; letter-spacing: 1px; }
+    .content { padding: 20px; }
+    .welcome { padding: 32px 0; }
+    .kpi-grid, .reco-grid, .two-col, .donut-grid { grid-template-columns: 1fr; }
+    .donut-wrap { flex-direction: column; align-items: stretch; }
+    .donut { margin: 0 auto; }
+    .triade-footer { flex-direction: column; align-items: stretch; }
+    .triade-footer-actions { flex-direction: column; }
+    .btn { justify-content: center; }
+    .quick-question { padding: 16px 18px; gap: 14px; }
+    .quick-question-icon { width: 38px; height: 38px; }
+    .quick-question-text { font-size: 14px; }
+    .response-tabs { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="live-indicator">
+      <span class="live-dot"></span>
+      Ao vivo
+    </div>
+    <div class="training-tag">
+      <span class="training-tag-dot"></span>
+      Modo Treinamento
+    </div>
+  </header>
+  <main class="content" id="content"></main>
+</div>
+
+<script>
+const SCENARIOS = {
+  fornecedores: {
+    question: "Quero ver como está a curva ABC do processo de P2P. Vamos negociar com o maior fornecedor do grupo.",
+    pillar: "Entende",
+    pillarMessage: "Você acabou de ver o pilar <strong>Entende</strong> em ação: o Nous abriu a visibilidade real da sua base de fornecedores.",
+    title: "Análise de Fornecedores",
+    subtitle: "Qualidade e distribuição do portfólio de prestadores",
+    steps: [
+      { label: "Conectando ao ERP", duration: 800 },
+      { label: "Lendo histórico de compras dos últimos 12 meses", duration: 800 },
+      { label: "Classificando fornecedores pela curva ABC", duration: 800 },
+      { label: "Identificando oportunidades de negociação", duration: 800 }
+    ]
+  },
+  gargalos: {
+    question: "Me mostre um panorama das requisições de hoje. Onde estão os gargalos? Quais eu preciso atuar agora?",
+    pillar: "Age",
+    pillarMessage: "Você acabou de ver o pilar <strong>Age</strong> em ação: o Nous identificou os gargalos e sugeriu ações concretas com prazo.",
+    title: "Análise de Gargalos",
+    subtitle: "Identificação e resolução de bottlenecks críticos no processo de compras",
+    steps: [
+      { label: "Buscando requisições abertas do dia", duration: 800 },
+      { label: "Calculando tempo de cada etapa", duration: 800 },
+      { label: "Detectando gargalos críticos", duration: 800 },
+      { label: "Priorizando ações por impacto", duration: 800 }
+    ]
+  },
+  valor: {
+    question: "Quanto isso está gerando de retorno? Qual foi o total spend desse mês? Preciso levar para o board.",
+    pillar: "Prova",
+    pillarMessage: "Você acabou de ver o pilar <strong>Prova</strong> em ação: o Nous traduziu cada decisão em retorno financeiro auditável.",
+    title: "Value Tracker",
+    subtitle: "RoAI auditável em tempo real",
+    steps: [
+      { label: "Consolidando spend do mês", duration: 800 },
+      { label: "Cruzando com economias capturadas", duration: 800 },
+      { label: "Calculando RoAI por iniciativa", duration: 800 },
+      { label: "Montando resumo executivo", duration: 800 }
+    ]
+  }
+};
+
+async function startAutoDemo() {
+  const scenarioKeys = ['fornecedores', 'gargalos', 'valor'];
+  const READING_TIME_MS = 15000;
+  const FADE_MS = 600;
+
+  for (let i = 0; i < scenarioKeys.length; i++) {
+    const key = scenarioKeys[i];
+    const isLast = i === scenarioKeys.length - 1;
+
+    await askQuestion(key, true);
+
+    const progressBadge = document.createElement('div');
+    progressBadge.className = 'demo-progress-badge';
+    progressBadge.innerHTML = `
+      <span class="demo-progress-current">${i + 1}</span>
+      <span class="demo-progress-divider">de</span>
+      <span class="demo-progress-total">${scenarioKeys.length}</span>
+    `;
+    document.body.appendChild(progressBadge);
+
+    await sleep(READING_TIME_MS);
+
+    progressBadge.remove();
+
+    if (!isLast) {
+      const content = document.getElementById('content');
+      content.style.transition = `opacity ${FADE_MS}ms ease`;
+      content.style.opacity = '0';
+      await sleep(FADE_MS);
+      content.style.opacity = '1';
+    } else {
+      const completionBadge = document.createElement('div');
+      completionBadge.className = 'demo-completion-badge';
+      completionBadge.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span>Demo concluída</span>
+      `;
+      document.body.appendChild(completionBadge);
+    }
+  }
+}
+
+function showWelcome() {
+  document.getElementById('content').innerHTML = `
+    <div class="welcome">
+      <div class="welcome-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.582a.5.5 0 0 1 0 .962L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+        </svg>
+      </div>
+      <h1 class="welcome-title">Pergunte qualquer coisa sobre o seu processo</h1>
+      <p class="welcome-subtitle">
+        Veja como o Nous responde a perguntas reais.<br>
+        Você está em <strong>Compras / P2P</strong>.
+      </p>
+
+      <button class="start-demo-btn" onclick="startAutoDemo()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <polygon points="6 4 20 12 6 20 6 4"/>
+        </svg>
+        Iniciar demo
+      </button>
+
+      <p class="demo-hint">A demo dura cerca de 2 minutos e mostra 3 perguntas em sequência</p>
+
+      <div class="quick-questions" id="quickQuestions"></div>
+    </div>
+  `;
+}
+
+async function askQuestion(scenarioKey, autoMode = false) {
+  const scenario = SCENARIOS[scenarioKey];
+  const content = document.getElementById('content');
+
+  content.innerHTML = `
+    <div style="max-width: 760px; margin: 0 auto; padding-top: 30vh;">
+      <div class="input-bar typing">
+        <div class="input-text" id="typingText"></div>
+        <div class="input-send">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  `;
+
+  await typeText('typingText', scenario.question);
+  await sleep(400);
+
+  for (let i = 0; i < scenario.steps.length; i++) {
+    const step = scenario.steps[i];
+    const stepNum = i + 1;
+    const totalSteps = scenario.steps.length;
+
+    content.innerHTML = `
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <div class="loading-step-counter">Etapa ${stepNum} de ${totalSteps}</div>
+        <div class="loading-text">${step.label}<span class="loading-dots">...</span></div>
+        <div class="loading-progress">
+          <div class="loading-progress-bar" style="width: ${(stepNum / totalSteps) * 100}%;"></div>
+        </div>
+      </div>
+    `;
+    await sleep(step.duration);
+  }
+
+  if (autoMode) {
+    content.innerHTML = `
+      <div class="loading-state ready">
+        <div class="loading-check">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div class="loading-text ready">Análise concluída</div>
+      </div>
+    `;
+    await sleep(600);
+  } else {
+    await new Promise(resolve => {
+      content.innerHTML = `
+        <div class="loading-state ready">
+          <div class="loading-check">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div class="loading-text ready">Análise concluída</div>
+          <button class="next-button" id="showResponseBtn">
+            Ver resposta
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+        </div>
+      `;
+      document.getElementById('showResponseBtn').addEventListener('click', resolve, { once: true });
+    });
+  }
+
+  renderResponse(scenarioKey);
+}
+
+async function typeText(elementId, text) {
+  const el = document.getElementById(elementId);
+  el.innerHTML = '<span class="cursor"></span>';
+  for (let i = 0; i < text.length; i++) {
+    const cursor = el.querySelector('.cursor');
+    if (cursor) cursor.remove();
+    el.innerHTML = el.innerHTML + text[i] + '<span class="cursor"></span>';
+    await sleep(12 + Math.random() * 13);
+  }
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function renderResponse(scenarioKey) {
+  const scenario = SCENARIOS[scenarioKey];
+  const content = document.getElementById('content');
+
+  let bodyHTML = '';
+  if (scenarioKey === 'fornecedores') bodyHTML = renderFornecedores();
+  if (scenarioKey === 'gargalos') bodyHTML = renderGargalos();
+  if (scenarioKey === 'valor') bodyHTML = renderValueTracker();
+
+  content.innerHTML = `
+    <div class="response">
+      <button class="response-back" onclick="showWelcome()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Voltar para perguntas
+      </button>
+      <div class="response-header">
+        <div class="response-eyebrow">
+          <svg class="response-eyebrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.582a.5.5 0 0 1 0 .962L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+          </svg>
+          Pergunte à UpFlux
+        </div>
+        <h1 class="response-title">${scenario.title}</h1>
+        <p class="response-subtitle">${scenario.subtitle}</p>
+      </div>
+      ${bodyHTML}
+      <div class="triade-footer">
+        <div class="triade-footer-text">
+          <div class="triade-footer-label">⚡ Tríade · Pilar ${scenario.pillar}</div>
+          <div class="triade-footer-msg">${scenario.pillarMessage}</div>
+        </div>
+        <div class="triade-footer-actions">
+          ${renderNextActions(scenarioKey)}
+        </div>
+      </div>
+    </div>
+  `;
+
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill[data-width]').forEach(el => {
+      el.style.width = el.dataset.width;
+    });
+  }, 100);
+}
+
+function renderNextActions(currentKey) {
+  const order = ['fornecedores', 'gargalos', 'valor'];
+  const labels = {
+    fornecedores: 'Ver gargalos do processo',
+    gargalos: 'Ver retorno gerado',
+    valor: 'Voltar ao início'
+  };
+  const idx = order.indexOf(currentKey);
+  const nextKey = order[idx + 1];
+
+  if (nextKey) {
+    return `
+      <button class="btn btn-secondary" onclick="showWelcome()">Outras perguntas</button>
+      <button class="btn btn-primary" onclick="askQuestion('${nextKey}')">
+        ${labels[currentKey]}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </button>
+    `;
+  }
+  return `
+    <button class="btn btn-primary" onclick="showWelcome()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="1 4 1 10 7 10"/>
+        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+      </svg>
+      Explorar outras perguntas
+    </button>
+  `;
+}
+
+function renderFornecedores() {
+  return `
+    <div class="response-tabs">
+      <div class="response-tab active">Ranking & Volume</div>
+      <div class="response-tab">Concentração</div>
+      <div class="response-tab">Performance</div>
+      <div class="response-tab">Risco</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Volume Fornecedores</div>
+        <div class="kpi-value blue">198</div>
+        <div class="kpi-sub">Contratos ativos</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Volume Total</div>
+        <div class="kpi-value green">1.853</div>
+        <div class="kpi-sub">Requisições processadas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Concentração Top 3</div>
+        <div class="kpi-value amber">62%</div>
+        <div class="kpi-sub">Risco de dependência</div>
+      </div>
+    </div>
+    <div class="insight-text">
+      <strong>Insight do Nous:</strong> 62% do volume está concentrado nos 3 maiores fornecedores. <strong>Fornecedor C</strong> é o maior do grupo – oportunidade clara de renegociação de prazo e desconto progressivo.
+    </div>
+    <div class="two-col">
+      <div class="bar-chart">
+        <div class="bar-chart-title">Top 10 Fornecedores por Volume</div>
+        <div class="bar-row"><div class="bar-label">Fornecedor C</div><div class="bar-track"><div class="bar-fill purple" data-width="92%"></div></div><div class="bar-value">R$ 4,8M</div></div>
+        <div class="bar-row"><div class="bar-label">Fornecedor A</div><div class="bar-track"><div class="bar-fill purple" data-width="68%"></div></div><div class="bar-value">R$ 3,5M</div></div>
+        <div class="bar-row"><div class="bar-label">Fornecedor B</div><div class="bar-track"><div class="bar-fill purple" data-width="51%"></div></div><div class="bar-value">R$ 2,6M</div></div>
+        <div class="bar-row"><div class="bar-label">Fornecedor D</div><div class="bar-track"><div class="bar-fill purple" data-width="38%"></div></div><div class="bar-value">R$ 1,9M</div></div>
+        <div class="bar-row"><div class="bar-label">Fornecedor E</div><div class="bar-track"><div class="bar-fill purple" data-width="29%"></div></div><div class="bar-value">R$ 1,5M</div></div>
+        <div class="bar-row"><div class="bar-label">Fornecedor F</div><div class="bar-track"><div class="bar-fill purple" data-width="22%"></div></div><div class="bar-value">R$ 1,1M</div></div>
+      </div>
+      <div class="bar-chart">
+        <div class="bar-chart-title">Top 10 por Valor Apresentado</div>
+        <div class="bar-row"><div class="bar-label">Fornecedor C</div><div class="bar-track"><div class="bar-fill red" data-width="88%"></div></div><div class="bar-value">+R$ 340k</div></div>
+        <div class="bar-row"><div class="bar-label">Fornecedor A</div><div class="bar-track"><div class="bar-fill red" data-width="55%"></div></div><div class="bar-value">+R$ 210k</div></div>
+        <div class="bar-row"><div class="bar-label">Fornecedor B</div><div class="bar-track"><div class="bar-fill red" data-width="42%"></div></div><div class="bar-value">+R$ 162k</div></div>
+        <div class="bar-row"><div class="bar-label">Fornecedor D</div><div class="bar-track"><div class="bar-fill red" data-width="31%"></div></div><div class="bar-value">+R$ 119k</div></div>
+        <div class="bar-row"><div class="bar-label">Fornecedor E</div><div class="bar-track"><div class="bar-fill red" data-width="24%"></div></div><div class="bar-value">+R$ 92k</div></div>
+        <div class="bar-row"><div class="bar-label">Fornecedor F</div><div class="bar-track"><div class="bar-fill red" data-width="18%"></div></div><div class="bar-value">+R$ 69k</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderGargalos() {
+  return `
+    <div class="response-tabs">
+      <div class="response-tab active">Processo Atual</div>
+      <div class="response-tab">Fluxo Esperado</div>
+      <div class="response-tab">Plano de Ação</div>
+    </div>
+    <div class="process-flow">
+      <div class="process-step ok">Requisição<span class="process-step-time">1d</span></div>
+      <svg class="process-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <div class="process-step danger">Cotação<span class="process-step-time">14d</span></div>
+      <svg class="process-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <div class="process-step ok">Análise<span class="process-step-time">2d</span></div>
+      <svg class="process-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <div class="process-step warn">Aprovação PO<span class="process-step-time">5d</span></div>
+      <svg class="process-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <div class="process-step ok">Emissão<span class="process-step-time">1d</span></div>
+    </div>
+    <div class="insight-text">
+      <strong>Gargalos críticos identificados:</strong> em <strong>Cotação</strong> (10 dias acima da meta global) e em <strong>Aprovação PO</strong> (2 dias acima da meta). Juntos representam 12 dias de ciclo perdido por requisição.
+    </div>
+    <div class="section-title">Recomendações Estruturais</div>
+    <div class="reco-grid">
+      <div class="reco-card">
+        <span class="reco-tag medio">Médio Prazo</span>
+        <div class="reco-title">Automação de Cotações</div>
+        <div class="reco-desc">Ative o agente negociador para reduzir o tempo de coleta de propostas dos atuais 14 para 4 dias.</div>
+        <div class="reco-meta">Identificadas <strong>18 oportunidades</strong></div>
+      </div>
+      <div class="reco-card">
+        <span class="reco-tag quick">Quick Win</span>
+        <div class="reco-title">Revisão de Alçadas</div>
+        <div class="reco-desc">Reduza atrito em valores menores liberando aprovação automática até R$ 50k.</div>
+        <div class="reco-meta">Identificadas <strong>200 oportunidades</strong></div>
+      </div>
+      <div class="reco-card">
+        <span class="reco-tag estrut">Estrutural</span>
+        <div class="reco-title">Cockpit de Monitoramento</div>
+        <div class="reco-desc">Construa sua visão diária de gargalos com alertas automáticos sobre os pontos críticos.</div>
+        <div class="reco-meta">Identificadas <strong>20k oportunidades</strong></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderValueTracker() {
+  return `
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Identificado</div>
+        <div class="kpi-value blue">R$ 4,2M</div>
+        <div class="kpi-sub">18 oportunidades</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Realizado</div>
+        <div class="kpi-value green">R$ 7,8M</div>
+        <div class="kpi-sub">9 oportunidades</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">RoAI</div>
+        <div class="kpi-value purple">641%</div>
+        <div class="kpi-sub">Retorno do investimento da IA</div>
+      </div>
+    </div>
+    <div class="insight-text">
+      <strong>Resumo para o board:</strong> as ações sugeridas e executadas pelo Nous nos últimos 30 dias geraram <strong>R$ 7,8M de retorno realizado</strong> contra o investimento na plataforma – RoAI auditável de <strong>641%</strong>.
+    </div>
+    <div class="section-title">Pipeline de Valor</div>
+    <div class="donut-grid">
+      <div class="donut-card">
+        <div class="donut-card-title">Distribuição por categoria de ação</div>
+        <div class="donut-wrap">
+          <svg class="donut" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F5F4F8" stroke-width="3.8"/>
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#7B68EE" stroke-width="3.8" stroke-dasharray="55 100" transform="rotate(-90 18 18)"/>
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#A89EFF" stroke-width="3.8" stroke-dasharray="25 100" stroke-dashoffset="-55" transform="rotate(-90 18 18)"/>
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" stroke-width="3.8" stroke-dasharray="15 100" stroke-dashoffset="-80" transform="rotate(-90 18 18)"/>
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#FCD34D" stroke-width="3.8" stroke-dasharray="5 100" stroke-dashoffset="-95" transform="rotate(-90 18 18)"/>
+          </svg>
+          <div class="donut-legend">
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#7B68EE"></span>Negociação<span class="donut-legend-pct">55%</span></div>
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#A89EFF"></span>Compliance<span class="donut-legend-pct">25%</span></div>
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#F59E0B"></span>Prazo<span class="donut-legend-pct">15%</span></div>
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#FCD34D"></span>Outros<span class="donut-legend-pct">5%</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="donut-card">
+        <div class="donut-card-title">Origem do retorno</div>
+        <div class="donut-wrap">
+          <svg class="donut" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F5F4F8" stroke-width="3.8"/>
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#A89EFF" stroke-width="3.8" stroke-dasharray="68 100" transform="rotate(-90 18 18)"/>
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#FCD34D" stroke-width="3.8" stroke-dasharray="19 100" stroke-dashoffset="-68" transform="rotate(-90 18 18)"/>
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" stroke-width="3.8" stroke-dasharray="6 100" stroke-dashoffset="-87" transform="rotate(-90 18 18)"/>
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#7B68EE" stroke-width="3.8" stroke-dasharray="6 100" stroke-dashoffset="-93" transform="rotate(-90 18 18)"/>
+          </svg>
+          <div class="donut-legend">
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#A89EFF"></span>Ações da IA<span class="donut-legend-pct">68%</span></div>
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#FCD34D"></span>Ações humanas guiadas<span class="donut-legend-pct">19%</span></div>
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#F59E0B"></span>Otimização processo<span class="donut-legend-pct">7%</span></div>
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#7B68EE"></span>Outros<span class="donut-legend-pct">6%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+showWelcome();
+</script>
+</body>
+</html>
